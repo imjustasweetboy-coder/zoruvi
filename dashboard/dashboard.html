@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
   <title>ZORUVI | Operations Dashboard</title>
 
   <!-- FAVICON SVG OPTIMIZADO -->
@@ -16,24 +18,90 @@
   <!-- Estilos CSS Externos -->
   <link rel="stylesheet" href="dash_style.css">
 
+  <!-- SheetJS para leer .xlsx / .csv en memoria sin guardar en servidor -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
   <!-- Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="dash_script.js" defer></script>
 </head>
 <body class="dashboard-body">
 
+  <!-- OVERLAY DEL MENÚ LATERAL -->
+  <div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- MENÚ LATERAL IZQUIERDO (DRAWER) -->
+  <aside id="leftSidebar" class="left-sidebar" aria-hidden="true">
+    <!-- ARRIBA: NOMBRE DEL USUARIO -->
+    <div class="sidebar-top">
+      <div class="sidebar-user-row">
+        <div class="sidebar-avatar" id="sidebarAvatarInitial">Z</div>
+        <div class="sidebar-user-meta">
+          <div id="sidebarUserName" class="sidebar-user-name">Loading...</div>
+          <div id="sidebarUserEmail" class="sidebar-user-email">...</div>
+        </div>
+        <button type="button" class="sidebar-close-btn" onclick="closeSidebar()" aria-label="Close menu">&times;</button>
+      </div>
+    </div>
+
+    <!-- CENTRO: MÉTRICAS EN EL ORDEN SOLICITADO -->
+    <nav class="sidebar-nav" aria-label="Metrics Navigation">
+      <button type="button" class="sidebar-nav-item active" data-kpi="att_adh" onclick="selectMetricSection('att_adh')">
+        <span class="nav-item-label">ATT &amp; ADH</span>
+        <span class="nav-item-badge">Attendance</span>
+      </button>
+      <button type="button" class="sidebar-nav-item" data-kpi="snps" onclick="selectMetricSection('snps')">
+        <span class="nav-item-label">sNPS</span>
+        <span class="nav-item-badge">Survey</span>
+      </button>
+      <button type="button" class="sidebar-nav-item" data-kpi="aht" onclick="selectMetricSection('aht')">
+        <span class="nav-item-label">AHT</span>
+        <span class="nav-item-badge">Handle Time</span>
+      </button>
+      <button type="button" class="sidebar-nav-item" data-kpi="fcr" onclick="selectMetricSection('fcr')">
+        <span class="nav-item-label">FCR</span>
+        <span class="nav-item-badge">Resolution</span>
+      </button>
+      <button type="button" class="sidebar-nav-item" data-kpi="qa" onclick="selectMetricSection('qa')">
+        <span class="nav-item-label">QA</span>
+        <span class="nav-item-badge">Quality</span>
+      </button>
+    </nav>
+
+    <!-- HASTA ABAJO: SETTINGS Y LOG OUT -->
+    <div class="sidebar-bottom">
+      <button type="button" class="sidebar-nav-item" data-kpi="settings" onclick="selectMetricSection('settings')">
+        <span class="nav-item-label">Settings</span>
+      </button>
+      <button type="button" class="sidebar-nav-item sidebar-logout-btn" onclick="handleLogout()">
+        <span class="nav-item-label">Log out</span>
+      </button>
+    </div>
+  </aside>
+
   <!-- NAVBAR -->
   <header class="navbar">
     <div class="nav-container">
-      <a href="#" class="brand-logo">
-        <svg viewBox="0 0 500 500" style="width: 28px; height: 28px;">
-          <polygon points="120,20 20,210 250,210" fill="#FF7043" />
-          <polygon points="380,20 480,210 250,210" fill="#FF7043" />
-          <polygon points="20,210 480,210 250,480" fill="#E0562D" />
-        </svg>
-        ZORUVI <span class="dashboard-badge">Dashboard</span>
-      </a>
+      <div class="nav-left-group">
+        <!-- BOTÓN DE TRES LÍNEAS HORIZONTALES -->
+        <button type="button" class="hamburger-btn" onclick="toggleSidebar()" aria-label="Open navigation menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <a href="#" class="brand-logo">
+          <svg viewBox="0 0 500 500" style="width: 28px; height: 28px;">
+            <polygon points="120,20 20,210 250,210" fill="#FF7043" />
+            <polygon points="380,20 480,210 250,210" fill="#FF7043" />
+            <polygon points="20,210 480,210 250,480" fill="#E0562D" />
+          </svg>
+          ZORUVI <span class="dashboard-badge">Dashboard</span>
+        </a>
+      </div>
+
       <div class="nav-actions">
+        <button class="btn btn-outline" onclick="clearEphemeralView()">Clear Data</button>
         <button class="btn btn-outline" onclick="handleLogout()">Log Out</button>
       </div>
     </div>
@@ -45,33 +113,125 @@
     <!-- WELCOME CARD -->
     <div class="dashboard-welcome-card">
       <h2 class="dashboard-title">Welcome, <span id="userNameDisplay" class="text-primary">Loading...</span></h2>
-      <p class="dashboard-subtitle">Email: <strong id="userEmailDisplay">...</strong> | Role: <strong id="userRoleDisplay" class="role-pill">...</strong></p>
+      <p class="dashboard-subtitle">
+        Email: <strong id="userEmailDisplay">...</strong> |
+        Role: <strong id="userRoleDisplay" class="role-pill">...</strong> |
+        Active Filter: <strong id="activeUserFilterDisplay">...</strong>
+      </p>
     </div>
 
-    <!-- LIVE METRICS SECTION -->
-    <div class="dashboard-section-header">
-      <h3 class="section-title" style="font-size: 1.5rem; text-align: left;">Your Live <span>Metrics</span></h3>
-      <p class="section-subtitle" style="text-align: left; margin: 0;">Real-time performance updated based on your latest shift.</p>
+    <!-- BYOD SOURCE / VISUALIZATION LINK CARD -->
+    <section class="byod-source-card">
+      <div class="dashboard-section-header" style="margin-bottom: 1rem;">
+        <h3 class="section-title" style="font-size: 1.35rem; text-align: left;">Raw Data <span>Source (BYOD)</span></h3>
+        <p class="section-subtitle" style="text-align: left; margin: 0; font-size: 0.92rem;">
+          Paste your visualization/export link or load a local read-only sheet in memory. Only your rows are processed (code <strong>1</strong> = positive, <strong>0</strong> = negative).
+        </p>
+      </div>
+
+      <form id="sourceLinkForm" class="byod-link-form" onsubmit="handleLoadFromLink(event)">
+        <input
+          type="url"
+          id="vizLinkInput"
+          class="byod-link-input"
+          placeholder="https://... (direct .xlsx / .csv visualization link)"
+          required
+        />
+        <button type="submit" class="btn btn-primary" id="loadLinkBtn">Load Link</button>
+      </form>
+
+      <div class="byod-fallback-row">
+        <label for="localSheetInput" class="byod-file-label">
+          Or read file in memory (.xlsx / .csv):
+          <input type="file" id="localSheetInput" accept=".xlsx,.xls,.csv" onchange="handleLocalFile(event)" />
+        </label>
+        <span id="byodStatusMsg" class="byod-status-msg">Zero-data persistence active: nothing is stored.</span>
+      </div>
+    </section>
+
+    <!-- VISTA DE MÉTRICAS (SE ACTUALIZA SEGÚN LA OPCIÓN DEL MENÚ IZQUIERDO) -->
+    <div id="metricsWorkspace">
+      <div class="dashboard-section-header">
+        <h3 class="section-title" style="font-size: 1.5rem; text-align: left;">
+          <span id="activeKpiHeading">ATT &amp; ADH</span> <span>Live Metrics</span>
+        </h3>
+        <p class="section-subtitle" id="activeKpiSubheading" style="text-align: left; margin: 0;">
+          Attendance &amp; Adherence filtered exclusively for your user.
+        </p>
+      </div>
+
+      <div class="metrics-grid dashboard-metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Ones (1)</div>
+          <div class="metric-value"><span id="metricOnes">0</span> <span class="status-pill good"></span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Zeros (0)</div>
+          <div class="metric-value"><span id="metricZeros">0</span> <span class="status-pill warn"></span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Net Score (1 vs 0)</div>
+          <div class="metric-value"><span id="metricNet">0.0%</span> <span class="status-pill good"></span></div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">My Raw Records</div>
+          <div class="metric-value"><span id="metricTotal">0</span> <span class="status-pill good"></span></div>
+        </div>
+      </div>
+
+      <!-- DAILY BAR CHART (1 UP GREEN, 0 DOWN RED, MID YELLOW) -->
+      <section class="daily-chart-card">
+        <div class="chart-header">
+          <div>
+            <h3 class="section-title" style="font-size: 1.35rem; text-align: left;">
+              Daily Breakdown — <span id="activeChartKpiLabel">ATT &amp; ADH</span>
+            </h3>
+            <p class="section-subtitle" style="text-align: left; margin: 0; font-size: 0.9rem;">
+              Green up = <strong>1</strong> | Red down = <strong>0</strong> | Yellow center = neutral/other (if present)
+            </p>
+          </div>
+          <div class="chart-legend">
+            <span><i class="legend-dot up"></i> 1 (Up)</span>
+            <span><i class="legend-dot mid"></i> Neutral</span>
+            <span><i class="legend-dot down"></i> 0 (Down)</span>
+          </div>
+        </div>
+
+        <div id="dailyBarsContainer" class="daily-bars-grid">
+          <p class="empty-chart-msg">Enter a link or load a raw data sheet to see your daily bars.</p>
+        </div>
+      </section>
     </div>
 
-    <div class="metrics-grid dashboard-metrics-grid">
-      <div class="metric-card">
-        <div class="metric-label">Average AHT</div>
-        <div class="metric-value">325s <span class="status-pill good"></span></div>
+    <!-- VISTA DE SETTINGS (OCULTA POR DEFECTO HASTA ELEGIR SETTINGS EN EL MENÚ) -->
+    <section id="settingsWorkspace" class="daily-chart-card" style="display: none;">
+      <div class="dashboard-section-header" style="margin-bottom: 1rem;">
+        <h3 class="section-title" style="font-size: 1.45rem; text-align: left;">Account &amp; Privacy <span>Settings</span></h3>
+        <p class="section-subtitle" style="text-align: left; margin: 0;">
+          Zero-Data Persistence configuration and active session identity.
+        </p>
       </div>
-      <div class="metric-card">
-        <div class="metric-label">QA Score</div>
-        <div class="metric-value">99.2% <span class="status-pill good"></span></div>
+      <div class="settings-list">
+        <div class="settings-item">
+          <div>
+            <strong>Ephemeral Memory Mode</strong>
+            <p class="section-subtitle" style="font-size: 0.88rem; margin: 0;">
+              All spreadsheet rows are parsed strictly in browser RAM and purged automatically on page exit, reload, or logout.
+            </p>
+          </div>
+          <span class="role-pill">Enabled</span>
+        </div>
+        <div class="settings-item">
+          <div>
+            <strong>Strict User Isolation Filter</strong>
+            <p class="section-subtitle" style="font-size: 0.88rem; margin: 0;">
+              Only records matching your authenticated identity (<span id="settingsIdentityEmail">...</span>) are rendered.
+            </p>
+          </div>
+          <button type="button" class="btn btn-outline" onclick="clearEphemeralView()">Purge RAM Now</button>
+        </div>
       </div>
-      <div class="metric-card">
-        <div class="metric-label">SNPS</div>
-        <div class="metric-value">+78 <span class="status-pill good"></span></div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-label">Adherence</div>
-        <div class="metric-value">94.5% <span class="status-pill good"></span></div>
-      </div>
-    </div>
+    </section>
   </main>
 
   <footer>

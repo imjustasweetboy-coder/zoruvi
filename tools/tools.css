@@ -646,3 +646,128 @@ body {
   color: var(--color-fox-hover);
   text-decoration: underline;
 }
+
+/* ==========================================================================
+   ESTILOS DE DAY CALCULATOR Y TIME ZONE CLOCK
+   ========================================================================== */
+.calc-select {
+  width: 100%;
+  padding: 0.72rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-main);
+  background-color: var(--color-bg-body);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.calc-select:focus {
+  outline: none;
+  border-color: var(--color-fox-primary);
+  background-color: var(--color-card-bg);
+}
+
+.calc-detail-note {
+  margin-top: 0.65rem;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+}
+
+.tz-hub {
+  max-width: 960px;
+}
+
+.tz-delta-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  align-items: center;
+  background-color: var(--color-bg-body);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.15rem;
+  margin-bottom: 1.5rem;
+}
+
+.tz-delta-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.tz-delta-readout strong {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--color-fox-primary);
+}
+
+.tz-delta-readout small {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.tz-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+}
+
+.tz-card {
+  background-color: var(--color-bg-body);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.tz-card.highlighted {
+  border-color: var(--color-fox-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.tz-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tz-city {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--color-fox-dark);
+}
+
+.tz-dst-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card-bg);
+  color: var(--color-text-muted);
+}
+
+.tz-dst-pill.dst-on {
+  background-color: var(--color-fox-light);
+  color: var(--color-fox-primary);
+  border-color: rgba(224, 86, 45, 0.3);
+}
+
+.tz-time-big {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--color-fox-dark);
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.tz-meta {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}

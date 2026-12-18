@@ -44,6 +44,183 @@ body {
 }
 
 /* ==========================================================================
+   MENÚ LATERAL DESPLEGABLE (LEFT DRAWER)
+   ========================================================================== */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 25, 27, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 190;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-normal);
+}
+
+.sidebar-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.left-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 280px;
+  max-width: 82vw;
+  background-color: var(--color-card-bg);
+  border-right: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lg);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform var(--transition-normal);
+}
+
+.left-sidebar.open {
+  transform: translateX(0);
+}
+
+.sidebar-top {
+  padding: 1.35rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-bg-body);
+}
+
+.sidebar-user-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sidebar-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: var(--color-fox-primary);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.sidebar-user-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-user-name {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--color-fox-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-user-email {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 0.2rem 0.4rem;
+  border-radius: var(--radius-sm);
+}
+
+.sidebar-close-btn:hover {
+  background-color: var(--color-border);
+  color: var(--color-fox-dark);
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 1rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow-y: auto;
+}
+
+.sidebar-bottom {
+  padding: 0.85rem;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  background-color: var(--color-bg-body);
+}
+
+.sidebar-nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.72rem 0.9rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-text-main);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.sidebar-nav-item:hover {
+  background-color: var(--color-bg-body);
+  border-color: var(--color-border);
+}
+
+.sidebar-nav-item.active {
+  background-color: var(--color-fox-light);
+  color: var(--color-fox-primary);
+  border-color: rgba(224, 86, 45, 0.25);
+}
+
+.nav-item-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background-color: var(--color-bg-body);
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+}
+
+.sidebar-nav-item.active .nav-item-badge {
+  color: var(--color-fox-primary);
+  background-color: #FFFFFF;
+  border-color: rgba(224, 86, 45, 0.25);
+}
+
+.sidebar-logout-btn {
+  color: #DC2626;
+}
+
+.sidebar-logout-btn:hover {
+  background-color: #FEF2F2;
+  border-color: #FECACA;
+}
+
+/* ==========================================================================
    HEADER & NAVEGACIÓN DEL DASHBOARD
    ========================================================================== */
 .navbar {
@@ -63,6 +240,41 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+
+.nav-left-group {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+/* BOTÓN HAMBURGUESA (TRES LÍNEAS HORIZONTALES) */
+.hamburger-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card-bg);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.hamburger-btn:hover {
+  background-color: var(--color-fox-light);
+  border-color: rgba(224, 86, 45, 0.35);
+}
+
+.hamburger-btn span {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background-color: var(--color-fox-dark);
+  border-radius: 2px;
 }
 
 .brand-logo {
@@ -110,6 +322,15 @@ body {
   padding: 0.75rem 1.5rem;
 }
 
+.btn-primary {
+  background-color: var(--color-fox-primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-fox-hover);
+}
+
 .btn-outline {
   background-color: var(--color-card-bg);
   border-color: var(--color-border);
@@ -135,17 +356,19 @@ body {
   flex: 1;
   max-width: 1200px;
   width: 100%;
-  margin: 3rem auto;
+  margin: 2.5rem auto;
   padding: 0 1.5rem;
 }
 
-.dashboard-welcome-card {
+.dashboard-welcome-card,
+.byod-source-card,
+.daily-chart-card {
   background-color: var(--color-card-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: 2.25rem;
+  padding: 2rem;
   box-shadow: var(--shadow-sm);
-  margin-bottom: 2.5rem;
+  margin-bottom: 2rem;
 }
 
 .dashboard-title {
@@ -176,8 +399,54 @@ body {
   font-weight: 600;
 }
 
+.byod-link-form {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.byod-link-input {
+  flex: 1;
+  padding: 0.72rem 0.95rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: var(--color-text-main);
+  background-color: var(--color-bg-body);
+}
+
+.byod-link-input:focus {
+  outline: none;
+  border-color: var(--color-fox-primary);
+  background-color: var(--color-card-bg);
+}
+
+.byod-fallback-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.byod-file-label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+
+.byod-status-msg {
+  font-weight: 600;
+  color: var(--color-fox-primary);
+}
+
 .dashboard-section-header {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .section-title {
@@ -203,6 +472,7 @@ body {
 .metrics-grid {
   display: grid;
   gap: 1rem;
+  margin-bottom: 2rem;
 }
 
 .dashboard-metrics-grid {
@@ -243,7 +513,152 @@ body {
   border-radius: 50%;
 }
 .status-pill.good { background-color: #10B981; }
-.status-pill.warn { background-color: #F59E0B; }
+.status-pill.warn { background-color: #EF4444; }
+
+/* ==========================================================================
+   GRÁFICA DIARIA DE BARRAS (1 ARRIBA VERDE, 0 ABAJO ROJO, CENTRO AMARILLO)
+   ========================================================================== */
+.chart-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 0.3rem;
+}
+.legend-dot.up { background-color: #16A34A; }
+.legend-dot.mid { background-color: #EAB308; }
+.legend-dot.down { background-color: #DC2626; }
+
+.daily-bars-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: flex-end;
+}
+
+.day-column {
+  flex: 1 1 115px;
+  max-width: 165px;
+  background-color: var(--color-bg-body);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.day-count-up {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #16A34A;
+  min-height: 1.1rem;
+}
+
+.day-up-zone {
+  height: 95px;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bar-up {
+  width: 28px;
+  min-height: 4px;
+  background-color: #16A34A;
+  border-radius: 6px 6px 0 0;
+  transition: height var(--transition-normal);
+}
+
+.day-mid-zone {
+  width: 100%;
+  min-height: 22px;
+  margin: 0.35rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bar-mid {
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background-color: #FEF08A;
+  color: #854D0E;
+  border: 1px solid #EAB308;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.day-down-zone {
+  height: 95px;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.bar-down {
+  width: 28px;
+  min-height: 4px;
+  background-color: #DC2626;
+  border-radius: 0 0 6px 6px;
+  transition: height var(--transition-normal);
+}
+
+.day-count-down {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #DC2626;
+  min-height: 1.1rem;
+}
+
+.day-date-label {
+  margin-top: 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-fox-dark);
+}
+
+.empty-chart-msg {
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.settings-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background-color: var(--color-bg-body);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
 
 /* ==========================================================================
    FOOTER Y RESPONSIVIDAD
@@ -272,5 +687,8 @@ footer {
   }
   .section-title {
     font-size: 1.25rem !important;
+  }
+  .byod-link-form {
+    flex-direction: column;
   }
 }
