@@ -782,7 +782,7 @@ body.pip-mode .hold-actions {
 }
 
 /* ==========================================================================
-   HOLD TIMER (1m, 2m default, 3m + Document PiP)
+   HOLD TIMER (1m, 2m default, 3m + Overtime + Scalable PiP)
    ========================================================================== */
 #hold-slot {
   min-height: 320px;
@@ -791,6 +791,34 @@ body.pip-mode .hold-actions {
 .hold-card {
   max-width: 440px;
   margin: 0 auto;
+}
+
+.hold-portable-banner {
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.hold-portable-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-fox-primary);
+  background: var(--color-fox-light);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+}
+
+.hold-portable-copy {
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
 }
 
 .hold-display {
@@ -808,14 +836,14 @@ body.pip-mode .hold-actions {
   color: var(--color-fox-primary);
 }
 
-.hold-display.finished {
+.hold-display.overtime {
   color: #DC2626;
   animation: holdPulse 0.9s infinite alternate;
 }
 
 @keyframes holdPulse {
   from { opacity: 1; }
-  to { opacity: 0.35; }
+  to { opacity: 0.45; }
 }
 
 .hold-presets {
@@ -851,14 +879,16 @@ body.pip-mode .hold-actions {
 }
 
 .hold-custom-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
   gap: 0.5rem;
+  align-items: center;
   margin-bottom: 1.25rem;
 }
 
 .hold-custom-row input {
-  flex: 1;
-  padding: 0.65rem 0.8rem;
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-bg-body);
@@ -875,30 +905,35 @@ body.pip-mode .hold-actions {
   background: var(--color-card-bg);
 }
 
+.hold-unit-select {
+  width: auto;
+  padding: 0.62rem 0.7rem;
+  font-size: 0.88rem;
+}
+
 .hold-actions {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
   gap: 0.6rem;
-  margin-bottom: 0.6rem;
-}
-
-.hold-quick-nudge {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.75rem;
 }
 
 .pip-trigger {
   width: 100%;
 }
 
-/* Modo flotante Always-on-Top */
+/* Modo flotante Always-on-Top con escalado fluido */
 body.pip-mode {
-  min-height: auto;
+  container-type: size;
+  min-height: 100dvh;
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
   background: var(--color-card-bg);
-  padding: 0.5rem;
-  display: block;
+  padding: clamp(0.35rem, 3cqw, 1rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 body.pip-mode .navbar,
@@ -908,34 +943,55 @@ body.pip-mode .calc-actions,
 body.pip-mode .calc-cta-note,
 body.pip-mode .hold-presets,
 body.pip-mode .hold-custom-row,
-body.pip-mode .pip-trigger {
+body.pip-mode .pip-trigger,
+body.pip-mode .hold-portable-banner {
   display: none !important;
 }
 
 body.pip-mode .calc-hub {
   padding: 0;
   max-width: 100%;
+  width: 100%;
+  height: 100%;
+  display: flex;
+}
+
+body.pip-mode #hold-slot {
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
 }
 
 body.pip-mode .calc-card.hold-card {
   border: none;
   box-shadow: none;
-  padding: 0.25rem;
+  padding: 0;
   max-width: 100%;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(0.3rem, 2.5cqh, 1rem);
 }
 
 body.pip-mode .hold-display {
-  font-size: 2.75rem;
-  margin: 0.1rem 0 0.6rem;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: clamp(1.6rem, min(26cqw, 46cqh), 7rem);
 }
 
-body.pip-mode .hold-actions,
-body.pip-mode .hold-quick-nudge {
-  gap: 0.35rem;
-  margin-bottom: 0.35rem;
+body.pip-mode .hold-actions {
+  margin-bottom: 0;
+  gap: clamp(0.25rem, 2cqw, 0.75rem);
+  grid-template-columns: 1fr 1fr;
 }
 
 body.pip-mode .btn {
-  padding: 0.45rem 0.55rem;
-  font-size: 0.8rem;
+  padding: clamp(0.3rem, 2.5cqh, 0.85rem) clamp(0.45rem, 3cqw, 1.1rem);
+  font-size: clamp(0.7rem, min(5.5cqw, 12cqh), 1.35rem);
 }

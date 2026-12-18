@@ -70,7 +70,12 @@
         </div>
 
         <div class="hold-custom-row">
-          <input type="number" id="customSecondsInput" min="5" max="1800" step="5" placeholder="Segundos (ej. 45)">
+          <input type="number" id="customSecondsInput" min="1" max="86400" step="1" placeholder="Value (e.g. 45)">
+          <select id="unitSelect" class="calc-select hold-unit-select" aria-label="Time unit">
+            <option value="seconds">seconds</option>
+            <option value="minutes" selected>minutes</option>
+            <option value="hours">hours</option>
+          </select>
           <button type="button" class="btn btn-outline btn-sm" id="applyCustomBtn">Set</button>
         </div>
 
@@ -81,6 +86,16 @@
 
         <button type="button" class="btn btn-outline pip-trigger" id="pipHoldBtn">
           Pop-up Always-on-Top
+        </button>
+      </div>
+
+      <div class="calc-card hold-portable-banner hidden" id="holdPortableBanner" aria-live="polite">
+        <span class="hold-portable-pill">Portable mode on</span>
+        <p class="hold-portable-copy">
+          The timer is floating in an always-on-top window.
+        </p>
+        <button type="button" class="btn btn-primary btn-sm" id="bringBackHoldBtn">
+          Bring back
         </button>
       </div>
     </div>
