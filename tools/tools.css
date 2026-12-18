@@ -608,19 +608,28 @@ body {
 }
 
 .calc-actions {
-  margin-top: 1.25rem;
   display: flex;
+  width: 100%;
+  margin-top: 1.25rem;
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
 }
 
-.home-btn {
-  margin-top: 1.25rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
+.calc-actions--center {
+  justify-content: center;
+}
+
+.hold-actions {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+body.pip-mode .hold-actions {
+  gap: 0.35rem;
+  margin-bottom: 0;
 }
 
 .btn-sm {
@@ -770,4 +779,163 @@ body {
 .tz-meta {
   font-size: 0.8rem;
   color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   HOLD TIMER (1m, 2m default, 3m + Document PiP)
+   ========================================================================== */
+#hold-slot {
+  min-height: 320px;
+}
+
+.hold-card {
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.hold-display {
+  font-size: 4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  color: var(--color-fox-dark);
+  line-height: 1;
+  text-align: center;
+  margin: 0.25rem 0 1.25rem;
+}
+
+.hold-display.warning {
+  color: var(--color-fox-primary);
+}
+
+.hold-display.finished {
+  color: #DC2626;
+  animation: holdPulse 0.9s infinite alternate;
+}
+
+@keyframes holdPulse {
+  from { opacity: 1; }
+  to { opacity: 0.35; }
+}
+
+.hold-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.preset-chip {
+  padding: 0.6rem 0.4rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-body);
+  color: var(--color-fox-dark);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.preset-chip:hover {
+  border-color: var(--color-fox-primary);
+  color: var(--color-fox-primary);
+  background: var(--color-fox-light);
+}
+
+.preset-chip.active {
+  background: var(--color-fox-primary);
+  border-color: var(--color-fox-primary);
+  color: #FFFFFF;
+}
+
+.hold-custom-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.hold-custom-row input {
+  flex: 1;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-body);
+  color: var(--color-text-main);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.hold-custom-row input:focus {
+  outline: none;
+  border-color: var(--color-fox-primary);
+  background: var(--color-card-bg);
+}
+
+.hold-actions {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.hold-quick-nudge {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+}
+
+.pip-trigger {
+  width: 100%;
+}
+
+/* Modo flotante Always-on-Top */
+body.pip-mode {
+  min-height: auto;
+  background: var(--color-card-bg);
+  padding: 0.5rem;
+  display: block;
+}
+
+body.pip-mode .navbar,
+body.pip-mode .site-footer,
+body.pip-mode .calc-header,
+body.pip-mode .calc-actions,
+body.pip-mode .calc-cta-note,
+body.pip-mode .hold-presets,
+body.pip-mode .hold-custom-row,
+body.pip-mode .pip-trigger {
+  display: none !important;
+}
+
+body.pip-mode .calc-hub {
+  padding: 0;
+  max-width: 100%;
+}
+
+body.pip-mode .calc-card.hold-card {
+  border: none;
+  box-shadow: none;
+  padding: 0.25rem;
+  max-width: 100%;
+}
+
+body.pip-mode .hold-display {
+  font-size: 2.75rem;
+  margin: 0.1rem 0 0.6rem;
+}
+
+body.pip-mode .hold-actions,
+body.pip-mode .hold-quick-nudge {
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+body.pip-mode .btn {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.8rem;
 }

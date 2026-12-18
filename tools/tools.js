@@ -273,3 +273,192 @@ window.calculateDayOffset = function() {
     }
   }
 };
+
+// ==========================================================================
+// 2. FLEXIBLE TIMER
+// ==========================================================================
+(() => {
+  if (document.body?.dataset.page !== 'hold-timer') return;
+
+  const STORAGE_KEY = 'zoruvi_hold_timer_last_sec';
+  const DEFAULT_SECONDS = 120; // 2m predeterminado
+
+  let baseSeconds = Math.max(5, Math.min(1800, parseInt(localStorage.getItem(STORAGE_KEY), 10) || DEFAULT_SECONDS));
+  let remainingMs = baseSeconds * 1000;
+  let endTime = null;
+  let intervalId = null;
+  let isRunning = false;
+  let pipWindow = null;
+
+  const slot = document.getElementById('hold-slot');
+  const widget = document.getElementById('hold-widget');
+  const display = document.getElementById('holdDisplay');
+  const input = document.getElementById('customSecondsInput');
+  const applyBtn = document.getElementById('applyCustomBtn');
+  const toggleBtn = document.getElementById('toggleHoldBtn');
+  const resetBtn = document.getElementById('resetHoldBtn');
+  const pipBtn = document.getElementById('pipHoldBtn');
+  const presetButtons = [...document.querySelectorAll('.preset-chip')];
+
+  if (!widget || !display || !pipBtn) return;
+
+  function formatSec(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function syncPresetHighlight() {
+    presetButtons.forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.sec) === baseSeconds);
+    });
+  }
+
+  function render() {
+    const txt = formatSec(remainingMs);
+    display.textContent = txt;
+    display.classList.toggle('warning', isRunning && remainingMs > 0 && remainingMs <= 15000);
+    document.title = isRunning ? `${txt} — Hold | ZORUVI` : 'ZORUVI | Flexible Timer';
+    if (pipWindow && !pipWindow.closed) {
+      pipWindow.document.title = `${txt} — Hold`;
+    }
+  }
+
+  function playAlert() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(740, ctx.currentTime);
+      osc.frequency.setValueAtTime(987.77, ctx.currentTime + 0.14);
+      gain.gain.setValueAtTime(0.14, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.45);
+    } catch (_) {}
+  }
+
+  function pause() {
+    isRunning = false;
+    toggleBtn.textContent = 'Start';
+    clearInterval(intervalId);
+    intervalId = null;
+    render();
+  }
+
+  function setDuration(sec) {
+    const valid = Math.max(5, Math.min(1800, parseInt(sec, 10) || DEFAULT_SECONDS));
+    baseSeconds = valid;
+    localStorage.setItem(STORAGE_KEY, String(valid));
+    input.value = valid;
+    pause();
+    display.classList.remove('finished');
+    remainingMs = valid * 1000;
+    syncPresetHighlight();
+    render();
+  }
+
+  function start() {
+    if (isRunning) return;
+    if (remainingMs <= 0) remainingMs = baseSeconds * 1000;
+    display.classList.remove('finished');
+    isRunning = true;
+    toggleBtn.textContent = 'Stop';
+    endTime = Date.now() + remainingMs;
+
+    intervalId = setInterval(() => {
+      remainingMs = endTime - Date.now();
+      if (remainingMs <= 0) {
+        remainingMs = 0;
+        pause();
+        display.classList.add('finished');
+        render();
+        playAlert();
+      } else {
+        render();
+      }
+    }, 150);
+    render();
+  }
+
+  function copyStylesToPip(targetDoc) {
+    [...document.styleSheets].forEach(sheet => {
+      try {
+        const css = [...sheet.cssRules].map(r => r.cssText).join('\n');
+        const style = targetDoc.createElement('style');
+        style.textContent = css;
+        targetDoc.head.appendChild(style);
+      } catch (_) {
+        if (sheet.href) {
+          const link = targetDoc.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = sheet.href;
+          targetDoc.head.appendChild(link);
+        }
+      }
+    });
+  }
+
+  presetButtons.forEach(btn => {
+    btn.addEventListener('click', () => setDuration(btn.dataset.sec));
+  });
+
+  applyBtn?.addEventListener('click', () => setDuration(input.value));
+  input?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') setDuration(input.value);
+  });
+
+  toggleBtn?.addEventListener('click', () => (isRunning ? pause() : start()));
+  resetBtn?.addEventListener('click', () => {
+    pause();
+    display.classList.remove('finished');
+    remainingMs = baseSeconds * 1000;
+    render();
+  });
+
+  pipBtn.addEventListener('click', async () => {
+    if (pipWindow && !pipWindow.closed) {
+      pipWindow.close();
+      return;
+    }
+
+    if (!('documentPictureInPicture' in window)) {
+      window.open(window.location.href, 'ZoruviHoldPopup', 'width=320,height=240,popup=yes');
+      return;
+    }
+
+    try {
+      pipWindow = await window.documentPictureInPicture.requestWindow({
+        width: 280,
+        height: 165
+      });
+
+      copyStylesToPip(pipWindow.document);
+
+      const sprite = document.querySelector('svg[aria-hidden="true"]');
+      if (sprite) {
+        pipWindow.document.body.prepend(sprite.cloneNode(true));
+      }
+
+      pipWindow.document.body.classList.add('pip-mode');
+      pipWindow.document.body.append(widget);
+      render();
+
+      pipWindow.addEventListener('pagehide', () => {
+        if (slot) slot.append(widget);
+        pipWindow = null;
+        render();
+      }, { once: true });
+    } catch (_) {
+      window.open(window.location.href, 'ZoruviHoldPopup', 'width=320,height=240,popup=yes');
+    }
+  });
+
+  input.value = baseSeconds;
+  syncPresetHighlight();
+  render();
+})();
