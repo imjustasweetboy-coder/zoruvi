@@ -3,21 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZORUVI | sNPS Calculator</title>
-  <meta name="description" content="Calculate your real-time sNPS and CSAT score and see how many consecutive positive surveys you need to hit your target." />
-  
-  <!-- FAVICON SVG OPTIMIZADO -->
+  <title>ZORUVI | Day Calculator</title>
+  <meta name="description" content="Calculate dates forward or backward using business or calendar days with US federal and banking holidays." />
+
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'%3E%3Cpolygon points='120,20 20,210 250,210' fill='%23FF7043'/%3E%3Cpolygon points='380,20 480,210 250,210' fill='%23FF7043'/%3E%3Cpolygon points='20,210 480,210 250,480' fill='%23E0562D'/%3E%3C/svg%3E">
 
-  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Estilos CSS -->
-  <link rel="stylesheet" href="tools.css">
+  <link rel="stylesheet" href="style.css">
 
-  <!-- Diccionarios i18n -->
   <script src="../i18n/en.js"></script>
   <script src="../i18n/es.js"></script>
   <script src="../i18n/pt.js"></script>
@@ -25,13 +21,12 @@
   <script src="../i18n/hi.js"></script>
   <script src="../i18n/pa.js"></script>
 
-  <!-- Assets & Scripts de Lógica -->
-  <script src="../assets/icons.js" defer></script>
-  <script src="tools.js" defer></script>
+  <script src="../../assets/icons.js" defer></script>
+  <script src="../tools.js" defer></script>
+  <script src="script.js" defer></script>
 </head>
-<body>
+<body data-page="day-calculator">
 
-  <!-- BARRA DE NAVEGACIÓN -->
   <header class="navbar">
     <div class="nav-container">
       <a href="../" class="brand-logo">
@@ -39,8 +34,6 @@
         ZORUVI
       </a>
       <div class="nav-actions">
-
-        <!-- SELECTOR DE IDIOMA -->
         <div class="lang-dropdown-container">
           <button class="lang-trigger-btn" id="langTriggerBtn" onclick="toggleLangMenu(event)" aria-label="Select language">
             <svg class="icon"><use href="#icon-globe"></use></svg>
@@ -54,75 +47,79 @@
             <button class="lang-option" id="opt-pa" onclick="setLanguage('pa')">ਪੰਜਾਬੀ</button>
           </div>
         </div>
-
       </div>
     </div>
   </header>
 
-  <!-- CONTENIDO PRINCIPAL CALCULADORA -->
   <main class="calc-hub">
     <div class="calc-header">
-      <h1 class="calc-title">sNPS <span>Calculator</span></h1>
+      <h1 class="calc-title">Day <span>Calculator</span></h1>
       <p class="calc-subtitle">
-        Instant metric calculation and target projection.
+        Find past or future dates from a selected reference date with US holidays.
       </p>
     </div>
 
     <div class="calc-card">
-      
-      <!-- MODO sNPS -->
-      <div id="panelSnps">
-        <div class="calc-grid">
-          <div class="calc-field">
-            <label for="snpsProm">Promoters</label>
-            <input type="number" id="snpsProm" min="0" placeholder="e.g. 35" oninput="calculateSNPS()">
-          </div>
+      <div class="calc-radio-row">
+        <label>
+          <input type="radio" name="dayCountType" value="business" checked onchange="calculateDayOffset()">
+          Business Days (Excludes Weekends &amp; US Holidays)
+        </label>
+        <label>
+          <input type="radio" name="dayCountType" value="calendar" onchange="calculateDayOffset()">
+          Calendar Days (All Days)
+        </label>
+      </div>
 
-          <div class="calc-field">
-            <label for="snpsPass">Passives</label>
-            <input type="number" id="snpsPass" min="0" placeholder="e.g. 10" oninput="calculateSNPS()">
-          </div>
+      <div class="calc-grid">
+        <div class="calc-field">
+          <label for="baseDateInput">Start / Reference Date</label>
+          <input type="date" id="baseDateInput" onchange="calculateDayOffset()">
+        </div>
 
-          <div class="calc-field">
-            <label for="snpsDet">Detractors</label>
-            <input type="number" id="snpsDet" min="0" placeholder="e.g. 5" oninput="calculateSNPS()">
-          </div>
+        <div class="calc-field">
+          <label for="dayDirectionSelect">Direction</label>
+          <select id="dayDirectionSelect" class="calc-select" onchange="calculateDayOffset()">
+            <option value="ago" selected>Days Ago (Past)</option>
+            <option value="ahead">Days Ahead (Future)</option>
+          </select>
+        </div>
 
-          <div class="calc-field">
-            <label for="snpsGoal">Target sNPS</label>
-            <input type="number" id="snpsGoal" min="-100" max="100" step="1" value="60" oninput="calculateSNPS()">
-          </div>
+        <div class="calc-field">
+          <label for="dayCountInput">Number of Days</label>
+          <input type="number" id="dayCountInput" min="0" max="3650" value="0" oninput="calculateDayOffset()">
         </div>
       </div>
 
-      <!-- CAJA DE RESULTADOS -->
       <div class="calc-results">
         <div class="res-main">
-          <span class="res-label" id="resLabel">Current sNPS</span>
-          <span class="res-number" id="resScore">0.00</span>
-          <span class="res-sub" id="resCount">Total: 0 surveys</span>
+          <span class="res-label">Resulting Date</span>
+          <span class="res-number" id="dayCalcResultDate">--</span>
+          <span class="res-sub" id="dayCalcWeekday">--</span>
         </div>
 
         <div class="res-divider"></div>
 
         <div class="res-proj">
-          <span class="res-label">Target Projection</span>
-          <p class="res-message" id="resMessage">Enter your survey counts above to see how many consecutive positive surveys you need.</p>
+          <span class="res-label">Calculation Breakdown</span>
+          <p class="res-message" id="dayCalcSummary">
+            Select a start date and day count to compute the resulting date.
+          </p>
+          <p class="calc-detail-note" id="dayCalcHolidaysSkipped"></p>
         </div>
       </div>
 
       <div class="calc-actions">
         <a href="./" class="btn btn-outline btn-sm">Go Back</a>
-        <button type="button" class="btn btn-primary btn-sm" onclick="resetCalculator()">Reset Values</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="resetDayCalculator()">Reset</button>
       </div>
-
     </div>
+
     <p class="calc-cta-note">
-      Want to keep track of your progress? <a href="../register/">Create a free account</a>
+      Want to access more exclusive tools? <a href="../register/">Create a free account</a>
     </p>
   </main>
 
-  <!-- FOOTER MODULAR -->
   <footer class="site-footer">
     <div class="footer-container">
       <p class="footer-copy">&copy; 2026 ZORUVI.</p>

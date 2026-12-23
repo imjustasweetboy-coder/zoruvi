@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZORUVI | Day Calculator</title>
-  <meta name="description" content="Calculate dates forward or backward using business or calendar days with US federal and banking holidays." />
+  <title>ZORUVI | Flexible Timer</title>
+  <meta name="description" content="A timer that is always handy to help you maintain control of your interactions." />
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'%3E%3Cpolygon points='120,20 20,210 250,210' fill='%23FF7043'/%3E%3Cpolygon points='380,20 480,210 250,210' fill='%23FF7043'/%3E%3Cpolygon points='20,210 480,210 250,480' fill='%23E0562D'/%3E%3C/svg%3E">
 
@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="tools.css">
+  <link rel="stylesheet" href="style.css">
 
   <script src="../i18n/en.js"></script>
   <script src="../i18n/es.js"></script>
@@ -21,10 +21,12 @@
   <script src="../i18n/hi.js"></script>
   <script src="../i18n/pa.js"></script>
 
-  <script src="../assets/icons.js" defer></script>
-  <script src="tools.js" defer></script>
+  <script src="../../assets/icons.js" defer></script>
+  <script src="../tools.js" defer></script>
+  <script src="script.js" defer></script>
 </head>
-<body data-page="day-calculator">
+
+<body data-page="hold-timer">
 
   <header class="navbar">
     <div class="nav-container">
@@ -52,66 +54,55 @@
 
   <main class="calc-hub">
     <div class="calc-header">
-      <h1 class="calc-title">Day <span>Calculator</span></h1>
+      <h1 class="calc-title">Flexible <span>Timer</span></h1>
       <p class="calc-subtitle">
-        Find past or future dates from a selected reference date with US holidays.
+        A timer you can take everywhere and it's always present.
       </p>
     </div>
 
-    <div class="calc-card">
-      <div class="calc-radio-row">
-        <label>
-          <input type="radio" name="dayCountType" value="business" checked onchange="calculateDayOffset()">
-          Business Days (Excludes Weekends &amp; US Holidays)
-        </label>
-        <label>
-          <input type="radio" name="dayCountType" value="calendar" onchange="calculateDayOffset()">
-          Calendar Days (All Days)
-        </label>
-      </div>
+    <div id="hold-slot">
+      <div class="calc-card hold-card" id="hold-widget">
+        <div class="hold-display" id="holdDisplay">02:00</div>
 
-      <div class="calc-grid">
-        <div class="calc-field">
-          <label for="baseDateInput">Start / Reference Date</label>
-          <input type="date" id="baseDateInput" onchange="calculateDayOffset()">
+        <div class="hold-presets" id="holdPresets">
+          <button type="button" class="preset-chip" data-sec="60">1m</button>
+          <button type="button" class="preset-chip active" data-sec="120">2m</button>
+          <button type="button" class="preset-chip" data-sec="180">3m</button>
         </div>
 
-        <div class="calc-field">
-          <label for="dayDirectionSelect">Direction</label>
-          <select id="dayDirectionSelect" class="calc-select" onchange="calculateDayOffset()">
-            <option value="ago" selected>Days Ago (Past)</option>
-            <option value="ahead">Days Ahead (Future)</option>
+        <div class="hold-custom-row">
+          <input type="number" id="customSecondsInput" min="1" max="86400" step="1" placeholder="Value (e.g. 45)">
+          <select id="unitSelect" class="calc-select hold-unit-select" aria-label="Time unit">
+            <option value="seconds">seconds</option>
+            <option value="minutes" selected>minutes</option>
+            <option value="hours">hours</option>
           </select>
+          <button type="button" class="btn btn-outline btn-sm" id="applyCustomBtn">Set</button>
         </div>
 
-        <div class="calc-field">
-          <label for="dayCountInput">Number of Days</label>
-          <input type="number" id="dayCountInput" min="0" max="3650" value="0" oninput="calculateDayOffset()">
+        <div class="hold-actions">
+          <button type="button" class="btn btn-primary" id="toggleHoldBtn">Start</button>
+          <button type="button" class="btn btn-outline" id="resetHoldBtn">Restart</button>
         </div>
+
+        <button type="button" class="btn btn-outline pip-trigger" id="pipHoldBtn">
+          Pop-up Always-on-Top
+        </button>
       </div>
 
-      <div class="calc-results">
-        <div class="res-main">
-          <span class="res-label">Resulting Date</span>
-          <span class="res-number" id="dayCalcResultDate">--</span>
-          <span class="res-sub" id="dayCalcWeekday">--</span>
-        </div>
-
-        <div class="res-divider"></div>
-
-        <div class="res-proj">
-          <span class="res-label">Calculation Breakdown</span>
-          <p class="res-message" id="dayCalcSummary">
-            Select a start date and day count to compute the resulting date.
-          </p>
-          <p class="calc-detail-note" id="dayCalcHolidaysSkipped"></p>
-        </div>
+      <div class="calc-card hold-portable-banner hidden" id="holdPortableBanner" aria-live="polite">
+        <span class="hold-portable-pill">Portable mode on</span>
+        <p class="hold-portable-copy">
+          The timer is floating in an always-on-top window.
+        </p>
+        <button type="button" class="btn btn-primary btn-sm" id="bringBackHoldBtn">
+          Bring back
+        </button>
       </div>
+    </div>
 
-      <div class="calc-actions">
-        <a href="./" class="btn btn-outline btn-sm">Go Back</a>
-        <button type="button" class="btn btn-primary btn-sm" onclick="resetDayCalculator()">Reset</button>
-      </div>
+    <div class="calc-actions calc-actions--center">
+      <a href="./" class="btn btn-outline btn-sm">Go Back</a>
     </div>
 
     <p class="calc-cta-note">
@@ -133,6 +124,5 @@
       </div>
     </div>
   </footer>
-
 </body>
 </html>

@@ -1,19 +1,23 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZORUVI | Flexible Timer</title>
-  <meta name="description" content="A timer that is always handy to help you maintain control of your interactions." />
-
+  <title>ZORUVI | sNPS Calculator</title>
+  <meta name="description" content="Calculate your real-time sNPS and CSAT score and see how many consecutive positive surveys you need to hit your target." />
+  
+  <!-- FAVICON SVG OPTIMIZADO -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'%3E%3Cpolygon points='120,20 20,210 250,210' fill='%23FF7043'/%3E%3Cpolygon points='380,20 480,210 250,210' fill='%23FF7043'/%3E%3Cpolygon points='20,210 480,210 250,480' fill='%23E0562D'/%3E%3C/svg%3E">
 
+  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="tools.css">
+  <!-- Estilos CSS -->
+  <link rel="stylesheet" href="style.css">
 
+  <!-- Diccionarios i18n -->
   <script src="../i18n/en.js"></script>
   <script src="../i18n/es.js"></script>
   <script src="../i18n/pt.js"></script>
@@ -21,12 +25,14 @@
   <script src="../i18n/hi.js"></script>
   <script src="../i18n/pa.js"></script>
 
-  <script src="../assets/icons.js" defer></script>
-  <script src="tools.js" defer></script>
+  <!-- Assets & Scripts de Lógica -->
+  <script src="../../assets/icons.js" defer></script>
+  <script src="../tools.js" defer></script>
+  <script src="script.js" defer></script>
 </head>
+<body>
 
-<body data-page="hold-timer">
-
+  <!-- BARRA DE NAVEGACIÓN -->
   <header class="navbar">
     <div class="nav-container">
       <a href="../" class="brand-logo">
@@ -34,6 +40,8 @@
         ZORUVI
       </a>
       <div class="nav-actions">
+
+        <!-- SELECTOR DE IDIOMA -->
         <div class="lang-dropdown-container">
           <button class="lang-trigger-btn" id="langTriggerBtn" onclick="toggleLangMenu(event)" aria-label="Select language">
             <svg class="icon"><use href="#icon-globe"></use></svg>
@@ -47,68 +55,75 @@
             <button class="lang-option" id="opt-pa" onclick="setLanguage('pa')">ਪੰਜਾਬੀ</button>
           </div>
         </div>
+
       </div>
     </div>
   </header>
 
+  <!-- CONTENIDO PRINCIPAL CALCULADORA -->
   <main class="calc-hub">
     <div class="calc-header">
-      <h1 class="calc-title">Flexible <span>Timer</span></h1>
+      <h1 class="calc-title">sNPS <span>Calculator</span></h1>
       <p class="calc-subtitle">
-        A timer you can take everywhere and it's always present.
+        Instant metric calculation and target projection.
       </p>
     </div>
 
-    <div id="hold-slot">
-      <div class="calc-card hold-card" id="hold-widget">
-        <div class="hold-display" id="holdDisplay">02:00</div>
+    <div class="calc-card">
+      
+      <!-- MODO sNPS -->
+      <div id="panelSnps">
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label for="snpsProm">Promoters</label>
+            <input type="number" id="snpsProm" min="0" placeholder="e.g. 35" oninput="calculateSNPS()">
+          </div>
 
-        <div class="hold-presets" id="holdPresets">
-          <button type="button" class="preset-chip" data-sec="60">1m</button>
-          <button type="button" class="preset-chip active" data-sec="120">2m</button>
-          <button type="button" class="preset-chip" data-sec="180">3m</button>
+          <div class="calc-field">
+            <label for="snpsPass">Passives</label>
+            <input type="number" id="snpsPass" min="0" placeholder="e.g. 10" oninput="calculateSNPS()">
+          </div>
+
+          <div class="calc-field">
+            <label for="snpsDet">Detractors</label>
+            <input type="number" id="snpsDet" min="0" placeholder="e.g. 5" oninput="calculateSNPS()">
+          </div>
+
+          <div class="calc-field">
+            <label for="snpsGoal">Target sNPS</label>
+            <input type="number" id="snpsGoal" min="-100" max="100" step="1" value="60" oninput="calculateSNPS()">
+          </div>
         </div>
-
-        <div class="hold-custom-row">
-          <input type="number" id="customSecondsInput" min="1" max="86400" step="1" placeholder="Value (e.g. 45)">
-          <select id="unitSelect" class="calc-select hold-unit-select" aria-label="Time unit">
-            <option value="seconds">seconds</option>
-            <option value="minutes" selected>minutes</option>
-            <option value="hours">hours</option>
-          </select>
-          <button type="button" class="btn btn-outline btn-sm" id="applyCustomBtn">Set</button>
-        </div>
-
-        <div class="hold-actions">
-          <button type="button" class="btn btn-primary" id="toggleHoldBtn">Start</button>
-          <button type="button" class="btn btn-outline" id="resetHoldBtn">Restart</button>
-        </div>
-
-        <button type="button" class="btn btn-outline pip-trigger" id="pipHoldBtn">
-          Pop-up Always-on-Top
-        </button>
       </div>
 
-      <div class="calc-card hold-portable-banner hidden" id="holdPortableBanner" aria-live="polite">
-        <span class="hold-portable-pill">Portable mode on</span>
-        <p class="hold-portable-copy">
-          The timer is floating in an always-on-top window.
-        </p>
-        <button type="button" class="btn btn-primary btn-sm" id="bringBackHoldBtn">
-          Bring back
-        </button>
+      <!-- CAJA DE RESULTADOS -->
+      <div class="calc-results">
+        <div class="res-main">
+          <span class="res-label" id="resLabel">Current sNPS</span>
+          <span class="res-number" id="resScore">0.00</span>
+          <span class="res-sub" id="resCount">Total: 0 surveys</span>
+        </div>
+
+        <div class="res-divider"></div>
+
+        <div class="res-proj">
+          <span class="res-label">Target Projection</span>
+          <p class="res-message" id="resMessage">Enter your survey counts above to see how many consecutive positive surveys you need.</p>
+        </div>
       </div>
-    </div>
 
-    <div class="calc-actions calc-actions--center">
-      <a href="./" class="btn btn-outline btn-sm">Go Back</a>
-    </div>
+      <div class="calc-actions">
+        <a href="./" class="btn btn-outline btn-sm">Go Back</a>
+        <button type="button" class="btn btn-primary btn-sm" onclick="resetCalculator()">Reset Values</button>
+      </div>
 
+    </div>
     <p class="calc-cta-note">
-      Want to access more exclusive tools? <a href="../register/">Create a free account</a>
+      Want to keep track of your progress? <a href="../register/">Create a free account</a>
     </p>
   </main>
 
+  <!-- FOOTER MODULAR -->
   <footer class="site-footer">
     <div class="footer-container">
       <p class="footer-copy">&copy; 2026 ZORUVI.</p>
@@ -123,5 +138,6 @@
       </div>
     </div>
   </footer>
+
 </body>
 </html>
