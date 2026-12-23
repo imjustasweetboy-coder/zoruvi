@@ -251,27 +251,92 @@ body {
   box-shadow: var(--shadow-lg);
 }
 
-.calc-radio-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-  padding-bottom: 1.15rem;
+/* Pastilla deslizable Business / Calendar Days */
+.mode-pill-wrapper {
+  padding-bottom: 1.25rem;
   margin-bottom: 1.5rem;
   border-bottom: 1px solid var(--color-border);
-  font-size: 0.88rem;
-  color: var(--color-text-muted);
 }
 
-.calc-radio-row label {
+.mode-pill {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background-color: var(--color-bg-body);
+  border: 1px solid var(--color-border);
+  user-select: none;
+}
+
+.mode-pill-thumb {
+  position: absolute;
+  top: 0.3rem;
+  bottom: 0.3rem;
+  left: 0.3rem;
+  width: calc(50% - 0.3rem);
+  border-radius: 999px;
+  background-color: var(--color-fox-primary);
+  box-shadow: 0 6px 16px -4px rgba(224, 86, 45, 0.45);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.mode-pill:has(input[value="calendar"]:checked) .mode-pill-thumb {
+  transform: translateX(100%);
+}
+
+.mode-pill-option {
+  position: relative;
+  z-index: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.45rem;
+  justify-content: center;
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
   cursor: pointer;
-  font-weight: 500;
+  text-align: center;
+  transition: color var(--transition-fast);
 }
 
-.calc-radio-row input[type="radio"] {
-  accent-color: var(--color-fox-primary);
+.mode-pill-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mode-pill-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-fox-dark);
+  line-height: 1.2;
+}
+
+.mode-pill-hint {
+  font-size: 0.74rem;
+  color: var(--color-text-muted);
+  line-height: 1.25;
+  margin-top: 0.15rem;
+}
+
+.mode-pill-option:has(input:checked) .mode-pill-title,
+.mode-pill-option:has(input:checked) .mode-pill-hint {
+  color: #FFFFFF;
+}
+
+.mode-pill-option:has(input:focus-visible) {
+  outline: 2px solid var(--color-fox-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 540px) {
+  .mode-pill-hint {
+    display: none;
+  }
+  .mode-pill-option {
+    padding: 0.65rem 0.5rem;
+  }
 }
 
 .calc-grid {

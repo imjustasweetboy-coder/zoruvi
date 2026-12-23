@@ -159,3 +159,10 @@ window.calculateDayOffset = function() {
     }
   }
 };
+
+document.addEventListener('DOMContentLoaded', () => {
+  const dateInput = document.getElementById('baseDateInput');
+  if (dateInput && !dateInput.value) {
+    window.resetDayCalculator();
+  }
+});

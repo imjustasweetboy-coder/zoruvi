@@ -60,15 +60,18 @@
     </div>
 
     <div class="calc-card">
-      <div class="calc-radio-row">
-        <label>
-          <input type="radio" name="dayCountType" value="business" checked onchange="calculateDayOffset()">
-          Business Days (Excludes Weekends &amp; US Holidays)
-        </label>
-        <label>
-          <input type="radio" name="dayCountType" value="calendar" onchange="calculateDayOffset()">
-          Calendar Days (All Days)
-        </label>
+      <div class="mode-pill-wrapper">
+        <div class="mode-pill" role="radiogroup" aria-label="Day count mode">
+          <span class="mode-pill-thumb" aria-hidden="true"></span>
+          <label class="mode-pill-option">
+            <input type="radio" name="dayCountType" value="business" checked onchange="calculateDayOffset()">
+            <span class="mode-pill-title">Business Days</span>
+          </label>
+          <label class="mode-pill-option">
+            <input type="radio" name="dayCountType" value="calendar" onchange="calculateDayOffset()">
+            <span class="mode-pill-title">Calendar Days</span>
+          </label>
+        </div>
       </div>
 
       <div class="calc-grid">
